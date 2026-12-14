@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>오늘의 로또 번호 | 행운 번호 추첨</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #17213a;
+            --muted: #78839a;
+            --line: #e8ebf2;
+            --purple: #6658d3;
+            --purple-dark: #5143bd;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            background:
+                radial-gradient(ellipse at 50% -18%, #e8e4ff 0, transparent 47%),
+                #f5f7fb;
+            color: var(--ink);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", sans-serif;
+        }
+
+        button, select { font: inherit; }
+
+        .page {
+            width: min(100% - 40px, 760px);
+            margin: 0 auto;
+            padding: 48px 0 56px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            color: var(--purple);
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .12em;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 28px;
+            height: 28px;
+            place-items: center;
+            border-radius: 9px;
+            background: var(--purple);
+            color: white;
+            font-size: 15px;
+            letter-spacing: 0;
+        }
+
+        header { text-align: center; }
+
+        h1 {
+            margin: 19px 0 8px;
+            font-size: clamp(29px, 6vw, 40px);
+            letter-spacing: -.06em;
+        }
+
+        .subtitle {
+            margin: 0;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        .draw-panel {
+            margin-top: 32px;
+            padding: 25px 28px;
+            border: 1px solid rgba(232, 235, 242, .9);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .86);
+            box-shadow: 0 12px 36px rgba(37, 45, 80, .06);
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .control-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #48536b;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        select {
+            min-width: 90px;
+            padding: 10px 32px 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            outline-color: var(--purple);
+            background: white;
+            color: var(--ink);
+            cursor: pointer;
+        }
+
+        .draw-button {
+            min-height: 46px;
+            padding: 0 22px;
+            border: 0;
+            border-radius: 11px;
+            background: var(--purple);
+            box-shadow: 0 5px 12px rgba(102, 88, 211, .2);
+            color: white;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background .18s ease, transform .18s ease;
+        }
+
+        .draw-button:hover { background: var(--purple-dark); transform: translateY(-1px); }
+        .draw-button:active { transform: translateY(0); }
+        button:focus-visible, select:focus-visible { outline: 3px solid #b8b0ff; outline-offset: 3px; }
+
+        .results-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 31px 2px 13px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 16px;
+            letter-spacing: -.03em;
+        }
+
+        .result-count {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .sets { display: grid; gap: 12px; }
+
+        .empty-state {
+            padding: 39px 20px;
+            border: 1px dashed #d9deea;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .5);
+            color: var(--muted);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .lotto-set {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 17px 20px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: white;
+            animation: appear .28s ease both;
+        }
+
+        .set-label {
+            flex: 0 0 34px;
+            color: #8b94a7;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .balls {
+            display: flex;
+            flex: 1;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: clamp(5px, 2vw, 12px);
+        }
+
+        .ball {
+            display: grid;
+            width: clamp(37px, 8vw, 48px);
+            aspect-ratio: 1;
+            place-items: center;
+            border-radius: 50%;
+            color: white;
+            font-size: clamp(14px, 3.5vw, 17px);
+            font-weight: 800;
+            box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .09);
+        }
+
+        .ball-1 { background: #f5a623; }
+        .ball-2 { background: #4388df; }
+        .ball-3 { background: #e64f57; }
+        .ball-4 { background: #8992a2; }
+        .ball-5 { background: #54ae79; }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 9px 16px;
+            margin: 22px 0 0;
+            color: #8a93a5;
+            font-size: 11px;
+        }
+
+        .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+        .below-results {
+            display: flex;
+            justify-content: flex-end;
+            min-height: 40px;
+            padding-top: 13px;
+        }
+
+        .copy-button {
+            padding: 7px 10px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--purple);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .copy-button:hover { background: #eeecff; }
+        .copy-button:disabled { visibility: hidden; }
+
+        footer {
+            margin-top: 32px;
+            color: #9aa2b2;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        @keyframes appear {
+            from { opacity: 0; transform: translateY(7px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 520px) {
+            .page { width: min(100% - 28px, 760px); padding-top: 35px; }
+            .draw-panel { padding: 19px 16px; }
+            .controls { align-items: stretch; flex-direction: column; }
+            .control-label { justify-content: space-between; }
+            .draw-button { width: 100%; }
+            .lotto-set { gap: 7px; padding: 15px 10px; }
+            .set-label { flex-basis: 27px; font-size: 11px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <header>
+            <div class="brand"><span class="brand-mark" aria-hidden="true">6</span> LUCKY PICK</div>
+            <h1>오늘의 행운 번호</h1>
+            <p class="subtitle">1부터 45까지, 당신의 행운을 골라보세요.<br>새로운 조합을 가볍게 추첨해 드려요.</p>
+        </header>
+
+        <section class="draw-panel" aria-label="로또 번호 추첨">
+            <div class="controls">
+                <label class="control-label" for="set-count">
+                    한 번에 몇 게임을 뽑을까요?
+                    <select id="set-count" name="set-count">
+                        <option value="1">1게임</option>
+                        <option value="2">2게임</option>
+                        <option value="3" selected>3게임</option>
+                        <option value="4">4게임</option>
+                        <option value="5">5게임</option>
+                    </select>
+                </label>
+                <button class="draw-button" id="draw-button" type="button">✦ 번호 추첨하기</button>
+            </div>
+        </section>
+
+        <section aria-labelledby="results-title">
+            <div class="results-heading">
+                <h2 id="results-title">행운의 번호</h2>
+                <span class="result-count" id="result-count">아직 추첨 전이에요</span>
+            </div>
+            <div class="sets" id="sets" aria-live="polite" aria-relevant="additions text">
+                <div class="empty-state">버튼을 눌러 행운의 번호를 뽑아보세요 🍀</div>
+            </div>
+            <div class="legend" aria-label="번호 색상 범례">
+                <span class="legend-item"><i class="legend-dot ball-1"></i>1–10</span>
+                <span class="legend-item"><i class="legend-dot ball-2"></i>11–20</span>
+                <span class="legend-item"><i class="legend-dot ball-3"></i>21–30</span>
+                <span class="legend-item"><i class="legend-dot ball-4"></i>31–40</span>
+                <span class="legend-item"><i class="legend-dot ball-5"></i>41–45</span>
+            </div>
+            <div class="below-results">
+                <button class="copy-button" id="copy-button" type="button" disabled>번호 복사</button>
+            </div>
+        </section>
+
+        <footer>이 번호는 무작위로 생성되며 당첨을 보장하지 않습니다.<br>가벼운 재미로 즐겨주세요.</footer>
+    </main>
+
+    <script>
+        const setsContainer = document.getElementById("sets");
+        const countSelect = document.getElementById("set-count");
+        const drawButton = document.getElementById("draw-button");
+        const copyButton = document.getElementById("copy-button");
+        const resultCount = document.getElementById("result-count");
+        let currentSets = [];
+
+        function drawNumbers() {
+            const numbers = Array.from({ length: 45 }, (_, index) => index + 1);
+            for (let index = numbers.length - 1; index > 0; index -= 1) {
+                const swapIndex = Math.floor(Math.random() * (index + 1));
+                [numbers[index], numbers[swapIndex]] = [numbers[swapIndex], numbers[index]];
+            }
+            return numbers.slice(0, 6).sort((a, b) => a - b);
+        }
+
+        function getBallColor(number) {
+            if (number <= 10) return "ball-1";
+            if (number <= 20) return "ball-2";
+            if (number <= 30) return "ball-3";
+            if (number <= 40) return "ball-4";
+            return "ball-5";
+        }
+
+        function renderSets() {
+            setsContainer.replaceChildren();
+            currentSets.forEach((numbers, index) => {
+                const row = document.createElement("article");
+                row.className = "lotto-set";
+                row.style.animationDelay = `${index * 55}ms`;
+                row.setAttribute("aria-label", `${index + 1}번째 게임`);
+
+                const label = document.createElement("span");
+                label.className = "set-label";
+                label.textContent = `${String(index + 1).padStart(2, "0")}게임`;
+                row.append(label);
+
+                const balls = document.createElement("div");
+                balls.className = "balls";
+                numbers.forEach((number) => {
+                    const ball = document.createElement("span");
+                    ball.className = `ball ${getBallColor(number)}`;
+                    ball.textContent = number;
+                    balls.append(ball);
+                });
+                row.append(balls);
+                setsContainer.append(row);
+            });
+            resultCount.textContent = `총 ${currentSets.length}게임`;
+            copyButton.disabled = currentSets.length === 0;
+        }
+
+        drawButton.addEventListener("click", () => {
+            const setCount = Number(countSelect.value);
+            currentSets = Array.from({ length: setCount }, drawNumbers);
+            renderSets();
+        });
+
+        copyButton.addEventListener("click", async () => {
+            const text = currentSets
+                .map((numbers, index) => `${index + 1}게임: ${numbers.join(", ")}`)
+                .join("\n");
+            try {
+                await navigator.clipboard.writeText(text);
+                copyButton.textContent = "복사했어요!";
+                window.setTimeout(() => { copyButton.textContent = "번호 복사"; }, 1600);
+            } catch (error) {
+                copyButton.textContent = "복사할 수 없어요";
+                window.setTimeout(() => { copyButton.textContent = "번호 복사"; }, 2000);
+            }
+        });
+    </script>
+</body>
+</html>
